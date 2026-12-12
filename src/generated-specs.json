@@ -1,0 +1,276 @@
+{
+  "meta": {
+    "brand": "Rendofy",
+    "domain": "rendofy.com",
+    "supportEmail": "support@rendofy.com",
+    "contactEmail": "hello@rendofy.com",
+    "lastVerified": "2026-12-12",
+    "integrationIdentifiers": {
+      "n8n": "n8n-nodes-rendofy",
+      "make": "Rendofy Make Custom App; Render Video module; render_completed instant webhook",
+      "zapier": "rendofy-zapier"
+    },
+    "links": {
+      "website": "https://rendofy.com",
+      "n8nPackage": "https://www.npmjs.com/package/n8n-nodes-rendofy",
+      "n8nRepository": "https://github.com/Rendofy/n8n-nodes-rendofy",
+      "developerExamplesRepository": "https://github.com/Rendofy/rendofy-developer",
+      "makeSourceDirectory": "integrations/make",
+      "zapierSourceDirectory": "integrations/zapier"
+    },
+    "notes": [
+      "hello@rendofy.com is listed as contact email; support@rendofy.com is listed in terms for paid subscriber incident escalation.",
+      "Make Custom App source and Zapier integration code exist in this repository; public listing or production publication is not established here.",
+      "The root package name is rendofy-integrations and is private; it has no public repository or package link configured."
+    ]
+  },
+  "plans": [
+    {
+      "id": "free-sandbox",
+      "name": "Free Sandbox",
+      "priceUsd": 0,
+      "billingCycle": "lifetime sandbox",
+      "concurrentSlots": 1,
+      "monthlyRenderCap": null,
+      "features": [
+        "3 lifetime test renders",
+        "Watermarked output",
+        "No card required"
+      ],
+      "ctaUrl": "https://rendofy.com/pricing#sandbox-title",
+      "notes": "Pricing page says three watermarked test renders. No monthly allowance documented."
+    },
+    {
+      "id": "prototyping",
+      "name": "Prototyping Pass",
+      "priceUsd": 9,
+      "billingCycle": "one-time",
+      "concurrentSlots": 1,
+      "monthlyRenderCap": 10,
+      "features": [
+        "10 non-expiring renders",
+        "Unwatermarked",
+        "Up to 1080p"
+      ],
+      "ctaUrl": "https://checkout.dodopayments.com/buy/pdt_0NoV4ueNf65EHY37Wk2fE?quantity=1&return_url=https%3A%2F%2Frendofy.com%2Fsuccess"
+    },
+    {
+      "id": "starter",
+      "name": "Starter",
+      "priceUsd": 39,
+      "billingCycle": "monthly",
+      "concurrentSlots": 2,
+      "monthlyRenderCap": "unlimited",
+      "features": [
+        "Up to 1080p",
+        "Webhook and callback API"
+      ],
+      "ctaUrl": "https://checkout.dodopayments.com/buy/pdt_0NoV5A1WsJWFmaG5HJKSu?quantity=1&return_url=https%3A%2F%2Frendofy.com%2Fsuccess"
+    },
+    {
+      "id": "growth",
+      "name": "Growth",
+      "priceUsd": 99,
+      "billingCycle": "monthly",
+      "concurrentSlots": 5,
+      "monthlyRenderCap": "unlimited",
+      "features": [
+        "Up to 1080p",
+        "Webhook and callback API"
+      ],
+      "ctaUrl": "https://checkout.dodopayments.com/buy/pdt_0NoV5FVyhcDZ4rwui0Kt8?quantity=1&return_url=https%3A%2F%2Frendofy.com%2Fsuccess"
+    },
+    {
+      "id": "scale",
+      "name": "Scale",
+      "priceUsd": 199,
+      "billingCycle": "monthly",
+      "concurrentSlots": 10,
+      "monthlyRenderCap": "unlimited",
+      "features": [
+        "Up to 4K",
+        "Webhook and callback API"
+      ],
+      "ctaUrl": "https://checkout.dodopayments.com/buy/pdt_0NoV5LhVB1jCRStKnby5d?quantity=1&return_url=https%3A%2F%2Frendofy.com%2Fsuccess"
+    }
+  ],
+  "limitsAndQueue": {
+    "maxQueuedJobs": 20,
+    "overflowHttpStatus": 429,
+    "retryAfterSeconds": 5,
+    "notes": [
+      "The API reference and homepage describe a buffer of up to 20 pending jobs beyond the plan's concurrent capacity; full buffer or rate limit returns HTTP 429 with Retry-After: 5.",
+      "Public pages now use this queue and retry guidance consistently. Production queue enforcement remains unverified because the production render API handler is outside this repository."
+    ]
+  },
+  "api": {
+    "baseUrl": "https://api.rendofy.com",
+    "intakeEndpoint": "POST https://api.rendofy.com/webhook/render-intake",
+    "statusEndpoint": "GET /health",
+    "authHeader": null,
+    "signatureHeader": "Rendofy-Signature",
+    "signatureAlgorithm": "HMAC-SHA256",
+    "asyncStatusCode": 202,
+    "supportedFormats": [
+      "MP4"
+    ],
+    "requestAuthentication": "Render intake examples send api_key in JSON body. GET /v1/account/keys examples use Authorization: Bearer <api_key>.",
+    "callbackSignatureFormat": "t=<unix-seconds>,v1=<hex-hmac>",
+    "callbackSigningInput": "<timestamp>.<exact raw request body>",
+    "requestFields": [
+      "api_key",
+      "callback_url",
+      "payload"
+    ],
+    "acceptedResponseFields": [
+      "status",
+      "job_id",
+      "queue_position",
+      "estimated_completion_ms"
+    ],
+    "callbackFields": {
+      "completed": [
+        "status",
+        "job_id",
+        "video_url"
+      ],
+      "failed": [
+        "status",
+        "job_id",
+        "error"
+      ]
+    },
+    "additionalEndpoints": [
+      {
+        "method": "GET",
+        "path": "/v1/account/keys",
+        "purpose": "Retrieve account identifiers and webhook signing secret; Bearer API key authentication documented."
+      },
+      {
+        "method": "POST",
+        "path": "/v1/renders",
+        "purpose": "Used by Make Custom App source and local/test API; distinct request contract. No alias to /webhook/render-intake is confirmed."
+      },
+      {
+        "method": "POST",
+        "path": "/api/sandbox/create",
+        "purpose": "Same-origin Cloudflare Worker proxy to https://api.rendofy.com/webhook/create-sandbox-key."
+      },
+      {
+        "method": "GET",
+        "path": "/_status/health",
+        "purpose": "Same-origin Cloudflare Worker proxy to https://api.rendofy.com/health."
+      }
+    ],
+    "notes": [
+      "The Cloudflare Worker in this repository serves website assets, redirects .html URLs, and proxies /_status/health and /api/sandbox/create. It defines neither /webhook/render-intake nor /v1/renders on rendofy.com.",
+      "The public API reference and n8n node document POST /webhook/render-intake as the website canonical render-intake endpoint. No alias relationship with /v1/renders is proven by this repository.",
+      "The Make Custom App uses POST /v1/renders with a separate raw-layers/template contract. scripts/api-server.mjs implements /v1/renders as a local/test API. Production ownership and alias behavior are unverified.",
+      "No per-job status polling endpoint is verified as a production endpoint. GET /health is health check only.",
+      "The public render intake examples send api_key in JSON body. GET /v1/account/keys examples use Authorization: Bearer <api_key>."
+    ],
+    "aliasBehavior": null
+  },
+  "benchmarks": {
+    "p50RenderLatencySeconds": null,
+    "p95RenderLatencySeconds": null,
+    "callbackSuccessRatePercent": null,
+    "reportedValues": {
+      "p50CallbackDeliverySeconds": 5.2,
+      "p95CallbackDeliverySeconds": 8.9,
+      "callbackSuccessRatePercent": 99.98,
+      "label": "Site-reported reference values; not independently reproducible from repository logs"
+    },
+    "sampleAssetUrls": [
+      "https://rendofy.com/assets/renders/title-card-1080p.mp4",
+      "https://rendofy.com/assets/renders/quote-card-one-1080p.mp4",
+      "https://rendofy.com/assets/renders/quote-card-two-1080p.mp4"
+    ],
+    "samples": [
+      {
+        "id": "title-card-1080p",
+        "file": "public/assets/renders/title-card-1080p.mp4",
+        "url": "https://rendofy.com/assets/renders/title-card-1080p.mp4",
+        "width": 1920,
+        "height": 1080,
+        "codec": "H.264",
+        "durationSeconds": 6
+      },
+      {
+        "id": "quote-card-one-1080p",
+        "file": "public/assets/renders/quote-card-one-1080p.mp4",
+        "url": "https://rendofy.com/assets/renders/quote-card-one-1080p.mp4",
+        "width": 1920,
+        "height": 1080,
+        "codec": "H.264",
+        "durationSeconds": 6
+      },
+      {
+        "id": "quote-card-two-1080p",
+        "file": "public/assets/renders/quote-card-two-1080p.mp4",
+        "url": "https://rendofy.com/assets/renders/quote-card-two-1080p.mp4",
+        "width": 1920,
+        "height": 1080,
+        "codec": "H.264",
+        "durationSeconds": 6
+      }
+    ],
+    "notes": [
+      "Status page describes p50/p95 as callback-delivery time from HTTP 202 acceptance to outgoing callback dispatch. Sample count and source timing logs are unavailable here, so reported values are not independently verified.",
+      "Homepage labels callback success as tested. Retain 99.98% only as site-reported, not independently verified reliability data.",
+      "Homepage sample descriptions say 1920x1080, H.264, 6 seconds, landscape title/quote renders. Samples do not demonstrate portrait reels, chart recaps, or e-commerce product transitions."
+    ]
+  },
+  "capabilitiesAndCaveats": {
+    "verifiedCapabilities": [
+      "Asynchronous JSON render intake with HTTP 202 acknowledgement and job_id, as documented on the site.",
+      "Completion or failure delivery to caller-provided callback URL, with video_url on completed callback.",
+      "MP4 sample assets are present in public/assets/renders.",
+      "n8n Community Node package n8n-nodes-rendofy version 0.2.3 exists in repository and is described as verified/available in n8n Cloud.",
+      "Make Custom App source and a Zapier integration implementation exist in repository."
+    ],
+    "explicitCaveats": [
+      "Rendofy is a rendering API, not an AI video generator or visual template editor.",
+      "No automatic import or translation of third-party template or timeline schemas is documented.",
+      "Caption/transcription APIs are not provided; external transcription output must be supplied as composition data.",
+      "Public sample assets are landscape title/quote renders and do not demonstrate portrait reels, chart recaps, or e-commerce product transitions.",
+      "Repository does not contain production api.rendofy.com render-intake implementation; production behavior claims rely on published site documentation and cannot be verified from this repository alone.",
+      "Make and Zapier integration source exists locally; public listing or deployed availability is not established by repository evidence.",
+      "Published performance values are not independently reproducible from repository evidence."
+    ]
+  },
+  "routes": [
+    "/",
+    "/automated-captions-api",
+    "/automated-video-rendering",
+    "/airtable-to-reels-api",
+    "/bannerbear-alternative",
+    "/creatomate-alternative",
+    "/flat-rate-video-rendering-api",
+    "/json2video-alternative",
+    "/make-video-automation",
+    "/migrate-from-ffmpeg",
+    "/n8n-rss-to-video",
+    "/n8n-video-rendering",
+    "/pricing",
+    "/privacy",
+    "/programmatic-video-api",
+    "/shorts-video-rendering",
+    "/shotstack-alternative",
+    "/status",
+    "/supabase-webhook-video",
+    "/terms",
+    "/video-rendering-api",
+    "/video-rendering-cost-calculator"
+  ],
+  "routeNotes": [
+    "Routes list indexable canonical HTML pages served by Worker asset fallback. /json-to-video-api redirects to /video-rendering-api and is noindex; /success is noindex.",
+    "Sitemap includes only indexable canonical HTML routes. llms.txt is a discovery document, not a sitemap page.",
+    "Worker redirects .html requests to clean extensionless routes. /pricing.html specifically redirects with 301; other .html page requests use 308.",
+    "This checkout has no commits yet, so git log --format=%cs cannot return file dates; sitemap lastmod uses filesystem modification dates until commit history exists."
+  ],
+  "nonIndexableRoutes": [
+    "/success",
+    "/json-to-video-api"
+  ]
+}
